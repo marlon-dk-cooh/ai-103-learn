@@ -1,0 +1,101 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "LED Blink API",
+    "version": "1.0.0",
+    "description": "Blinks a physical LED connected to a Raspberry Pi."
+  },
+  "servers": [
+    {
+      "url": "https://YOUR-TUNNEL-HOSTNAME"
+    }
+  ],
+  "paths": {
+    "/blink": {
+      "post": {
+        "operationId": "blink_led",
+        "summary": "Blink the physical LED",
+        "description": "Blinks the LED the requested number of times. Max 10 blinks, max 1 second per on/off phase.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "times": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10,
+                    "default": 3,
+                    "description": "Number of blinks"
+                  },
+                  "on_seconds": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1,
+                    "default": 0.3,
+                    "description": "Seconds LED is on per blink"
+                  },
+                  "off_seconds": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1,
+                    "default": 0.3,
+                    "description": "Seconds LED is off between blinks"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Blink sequence completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "blinks": {
+                      "type": "integer"
+                    },
+                    "elapsed_seconds": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid API key"
+          },
+          "409": {
+            "description": "LED is already blinking"
+          },
+          "422": {
+            "description": "Invalid parameters"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKeyHeader": {
+        "type": "apiKey",
+        "name": "x-api-key",
+        "in": "header"
+      }
+    }
+  },
+  "security": [
+    {
+      "apiKeyHeader": []
+    }
+  ]
+}
